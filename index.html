@@ -1,0 +1,2125 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mission Ruhe – Gemeinsam schaffen wir das!</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f3ef;
+    --surface: #ffffff;
+    --border: #e0dbd4;
+    --text-primary: #2a2520;
+    --text-secondary: #6b6560;
+    --text-muted: #9e9890;
+    --accent: #5a7a5a;
+
+    --green:  #3d8b5a;
+    --green-bg: #edf7f0;
+    --green-glow: rgba(61,139,90,0.25);
+    --yellow: #c8862a;
+    --yellow-bg: #fdf6ea;
+    --yellow-glow: rgba(200,134,42,0.25);
+    --red:    #c0392b;
+    --red-bg: #fdf0ef;
+    --red-glow: rgba(192,57,43,0.25);
+
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 24px rgba(0,0,0,0.12);
+  }
+
+  html, body {
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: safe center;
+    padding: 12px;
+    gap: 10px;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  #header {
+    text-align: center;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+  #header h1 {
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+  #header p {
+    font-size: clamp(0.8rem, 1.8vw, 1.05rem);
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  /* ── Traffic Light ── */
+  #traffic-light-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    flex-shrink: 0;
+  }
+
+  #traffic-light {
+    background: #2a2520;
+    border-radius: 50px;
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .light {
+    width: clamp(44px, 7vw, 72px);
+    height: clamp(44px, 7vw, 72px);
+    border-radius: 50%;
+    transition: opacity 0.4s ease, box-shadow 0.4s ease;
+    opacity: 0.18;
+  }
+  .light.red-bulb   { background: var(--red); }
+  .light.yellow-bulb { background: #e8b84b; }
+  .light.green-bulb { background: var(--green); }
+
+  .light.active {
+    opacity: 1;
+  }
+  .light.red-bulb.active    { box-shadow: 0 0 24px 6px var(--red-glow), 0 0 8px 2px rgba(192,57,43,0.5); }
+  .light.yellow-bulb.active { box-shadow: 0 0 24px 6px var(--yellow-glow), 0 0 8px 2px rgba(200,134,42,0.5); }
+  .light.green-bulb.active  { box-shadow: 0 0 24px 6px var(--green-glow), 0 0 8px 2px rgba(61,139,90,0.5); }
+
+  /* Star unlock glow pulse on traffic light */
+  @keyframes starUnlock {
+    0%   { box-shadow: 0 0 24px 6px var(--green-glow), 0 0 8px 2px rgba(61,139,90,0.5); }
+    50%  { box-shadow: 0 0 48px 18px rgba(255,215,0,0.5), 0 0 20px 8px rgba(255,215,0,0.6); }
+    100% { box-shadow: 0 0 24px 6px var(--green-glow), 0 0 8px 2px rgba(61,139,90,0.5); }
+  }
+  .light.green-bulb.star-unlock {
+    animation: starUnlock 1.2s ease-in-out;
+  }
+
+  #status-text-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  #state-label {
+    font-size: clamp(1rem, 2.2vw, 1.5rem);
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.01em;
+  }
+  #state-label .state-color-green { color: var(--green); }
+  #state-label .state-color-yellow { color: var(--yellow); }
+  #state-label .state-color-red { color: var(--red); }
+
+  #state-message {
+    font-size: clamp(0.85rem, 1.8vw, 1.1rem);
+    color: var(--text-secondary);
+    max-width: 340px;
+    line-height: 1.4;
+  }
+
+  /* ── Volume Bar ── */
+  #volume-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  #volume-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  #volume-bar-outer {
+    width: clamp(80px, 14vw, 180px);
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  #volume-bar-inner {
+    height: 100%;
+    width: 0%;
+    border-radius: 4px;
+    background: var(--green);
+    transition: width 0.1s linear, background 0.3s ease;
+  }
+
+  /* ── Timer & Progress Card ── */
+  #timer-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 480px;
+    flex-shrink: 0;
+  }
+
+  #timer-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  #timer-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  #timer-display {
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  #timer-display.running { color: var(--green); }
+  #timer-display.paused  { color: var(--text-muted); }
+
+  #next-star-label {
+    font-size: clamp(0.78rem, 1.5vw, 0.92rem);
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    min-height: 1.2em;
+  }
+
+  #progress-bar-outer {
+    height: 10px;
+    background: var(--bg);
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  #progress-bar-inner {
+    height: 100%;
+    width: 0%;
+    border-radius: 5px;
+    background: var(--green);
+    transition: width 0.5s ease;
+  }
+
+  /* ── Stars ── */
+  #stars-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 20px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 480px;
+    flex-shrink: 0;
+  }
+
+  #stars-header {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  #stars-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .star {
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+    line-height: 1;
+    transition: transform 0.3s ease, color 0.3s ease;
+    color: var(--text-muted);
+    display: inline-block;
+  }
+  .star.earned {
+    color: #d4a017;
+  }
+
+  @keyframes starEarn {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.5); }
+    70%  { transform: scale(0.9); }
+    100% { transform: scale(1); }
+  }
+  .star.earned.pop {
+    animation: starEarn 0.5s ease-out forwards;
+  }
+
+  #reward-label {
+    font-size: clamp(0.75rem, 1.5vw, 0.88rem);
+    color: var(--text-secondary);
+    margin-left: 6px;
+    white-space: nowrap;
+  }
+
+  /* ── Goal Reached Banner ── */
+  #goal-banner {
+    display: none;
+    background: #fffbea;
+    border: 2px solid #d4a017;
+    border-radius: var(--radius);
+    padding: 12px 20px;
+    text-align: center;
+    width: 100%;
+    max-width: 480px;
+    flex-shrink: 0;
+  }
+  #goal-banner.visible { display: block; }
+  #goal-banner h2 {
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    font-weight: 700;
+    color: #8a6a00;
+    margin-bottom: 4px;
+  }
+  #goal-banner p {
+    font-size: clamp(0.82rem, 1.6vw, 0.98rem);
+    color: #a07800;
+  }
+
+  /* ── Controls ── */
+  #controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 20px;
+    min-height: 48px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: clamp(0.82rem, 1.6vw, 0.95rem);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease, opacity 0.2s;
+    white-space: nowrap;
+    font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  .btn-primary {
+    background: var(--green);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) { background: #2e6e43; }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover:not(:disabled) { background: #f0ece6; }
+
+  .btn-danger {
+    background: #fdf0ef;
+    color: var(--red);
+    border: 1px solid #f0c8c5;
+  }
+  .btn-danger:hover:not(:disabled) { background: #f8e0de; }
+
+  .btn-icon {
+    padding: 12px 14px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    font-size: 1.1rem;
+  }
+  .btn-icon:hover:not(:disabled) { background: #f0ece6; color: var(--text-primary); }
+
+  /* ── Mic Status ── */
+  #mic-status {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-align: center;
+    min-height: 1.1em;
+    flex-shrink: 0;
+  }
+
+  /* ── Settings Modal ── */
+  #settings-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(42,37,32,0.45);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #settings-overlay.open { display: flex; }
+
+  #settings-panel {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: 24px;
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  #settings-panel h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .settings-section h3 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 700;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .setting-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .setting-row label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .setting-row label span {
+    font-weight: 700;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    appearance: none;
+    background: var(--border);
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+    min-height: 24px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  input[type="number"], input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: var(--text-primary);
+    background: var(--bg);
+    min-height: 44px;
+    outline: none;
+  }
+  input[type="number"]:focus, input[type="text"]:focus {
+    border-color: var(--accent);
+    background: #fff;
+  }
+
+  .preset-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-preset {
+    flex: 1;
+    min-width: 100px;
+    padding: 10px 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-family: inherit;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    min-height: 44px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-preset:hover { background: #ebe7e0; }
+  .btn-preset.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* ── Aktive Lernzeit Card ── */
+  #learning-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 18px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 480px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  #learning-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  #learning-top-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #learning-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  #learning-time {
+    font-size: clamp(1.1rem, 2.4vw, 1.45rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+  #learning-time.active {
+    color: var(--accent);
+  }
+  #learning-status {
+    font-size: clamp(0.75rem, 1.4vw, 0.86rem);
+    color: var(--text-secondary);
+    line-height: 1.3;
+  }
+  #btn-learning {
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: clamp(0.78rem, 1.4vw, 0.88rem);
+    flex-shrink: 0;
+  }
+  #btn-learning.is-active {
+    background: var(--green-bg);
+    color: var(--green);
+    border: 1px solid #b8dec5;
+  }
+  #btn-learning.is-active:hover:not(:disabled) {
+    background: #dff0e5;
+  }
+
+  /* ── Auswertungsseite Overlay ── */
+  #eval-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 90;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: clamp(14px, 2.5vw, 28px);
+    gap: clamp(14px, 2vw, 22px);
+    overflow-y: auto;
+  }
+  #eval-overlay.open {
+    display: flex;
+  }
+
+  #eval-header {
+    width: 100%;
+    max-width: 1020px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  #eval-header-text h2 {
+    font-size: clamp(1.3rem, 3vw, 1.9rem);
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+  }
+  #eval-header-text p {
+    font-size: clamp(0.85rem, 1.6vw, 1rem);
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  #eval-grid {
+    width: 100%;
+    max-width: 1020px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 2vw, 24px);
+    flex: 1;
+    align-items: stretch;
+  }
+  @media (max-width: 780px) {
+    #eval-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .eval-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: clamp(16px, 2.5vw, 26px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .eval-card-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 700;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #pie-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    flex: 1;
+  }
+  #pie-svg {
+    width: clamp(170px, 24vw, 240px);
+    height: clamp(170px, 24vw, 240px);
+    display: block;
+    flex-shrink: 0;
+  }
+  #pie-empty-note {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  #pie-legend {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    font-size: clamp(0.88rem, 1.5vw, 0.98rem);
+  }
+  .legend-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .legend-right {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .legend-pct {
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-left: 6px;
+  }
+  #eval-meta-row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+  #eval-meta-row strong {
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Reflection Buzzer ── */
+  #reflection-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex: 1;
+  }
+  #question-box {
+    width: 100%;
+    flex: 1;
+    min-height: 150px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+  }
+  #question-counter {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  #question-text {
+    font-size: clamp(1.1rem, 2.2vw, 1.55rem);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-primary);
+    max-width: 34ch;
+  }
+  #question-text.placeholder {
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+  }
+
+  #btn-buzzer {
+    width: 100%;
+    max-width: 320px;
+    min-height: 68px;
+    padding: 16px 24px;
+    border-radius: 50px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #3f583f, 0 8px 18px rgba(42,37,32,0.14);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #btn-buzzer:hover {
+    background: #4d6b4d;
+  }
+  #btn-buzzer:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #3f583f, 0 3px 8px rgba(42,37,32,0.12);
+  }
+
+  .settings-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  /* ── Confirm Dialog ── */
+  #confirm-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(42,37,32,0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #confirm-overlay.open { display: flex; }
+
+  #confirm-box {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: 28px 24px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  #confirm-box h3 { font-size: 1.1rem; color: var(--text-primary); }
+  #confirm-box p  { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; }
+  #confirm-actions { display: flex; gap: 10px; justify-content: center; }
+
+  /* ── Idle State ── */
+  #idle-hint {
+    display: none;
+    text-align: center;
+    font-size: clamp(0.82rem, 1.6vw, 0.95rem);
+    color: var(--text-muted);
+    padding: 6px 0;
+    flex-shrink: 0;
+  }
+  #idle-hint.visible { display: block; }
+
+  /* Responsive tweaks */
+  @media (max-height: 700px) {
+    body { padding: 8px 12px; gap: 7px; }
+    .light { width: clamp(38px, 6.2vh, 62px); height: clamp(38px, 6.2vh, 62px); }
+    #traffic-light { padding: 10px 8px; gap: 7px; }
+    #timer-card { padding: 10px 16px; }
+    #stars-card  { padding: 9px 16px; }
+    #learning-card { padding: 8px 16px; }
+  }
+  @media (max-height: 540px) {
+    body { padding: 6px; gap: 5px; }
+    .light { width: clamp(32px, 5.5vh, 48px); height: clamp(32px, 5.5vh, 48px); }
+    #traffic-light { padding: 8px 7px; gap: 6px; }
+    #timer-card { padding: 8px 14px; }
+    #stars-card  { padding: 7px 14px; }
+    #learning-card { padding: 6px 14px; }
+    #settings-panel { padding: 16px; gap: 14px; }
+  }
+  @media (min-width: 900px) and (min-height: 701px) {
+    body { padding: 20px; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div id="header">
+  <h1>Mission Ruhe</h1>
+  <p>Gemeinsam schaffen wir das!</p>
+</div>
+
+<!-- Traffic Light + Status -->
+<div id="traffic-light-wrap">
+  <div id="traffic-light">
+    <div class="light red-bulb"    id="light-red"></div>
+    <div class="light yellow-bulb" id="light-yellow"></div>
+    <div class="light green-bulb"  id="light-green"></div>
+  </div>
+  <div id="status-text-wrap">
+    <div id="state-label">BEREIT</div>
+    <div id="state-message">Mikrofon starten, um zu beginnen.</div>
+    <div id="volume-wrap">
+      <span id="volume-label">Lautstärke</span>
+      <div id="volume-bar-outer">
+        <div id="volume-bar-inner"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Timer Card -->
+<div id="timer-card">
+  <div id="timer-row">
+    <span id="timer-label">Grüne Zeit</span>
+    <span id="timer-display">00:00</span>
+  </div>
+  <div id="next-star-label">Mikrofon starten, um zu beginnen.</div>
+  <div id="progress-bar-outer">
+    <div id="progress-bar-inner"></div>
+  </div>
+</div>
+
+<!-- Stars Card -->
+<div id="stars-card">
+  <div id="stars-header">Unser Teamziel</div>
+  <div id="stars-row">
+    <!-- filled dynamically -->
+  </div>
+</div>
+
+<!-- Aktive Lernzeit Card -->
+<div id="learning-card">
+  <div id="learning-info">
+    <div id="learning-top-row">
+      <span id="learning-label">Aktive Lernzeit</span>
+      <span id="learning-time">00:00</span>
+    </div>
+    <div id="learning-status">Noch nicht gestartet</div>
+  </div>
+  <button class="btn btn-secondary" id="btn-learning" onclick="toggleLearningTime()">▶ Aktivieren</button>
+</div>
+
+<!-- Goal Reached Banner -->
+<div id="goal-banner">
+  <h2>🎉 TEAMZIEL ERREICHT!</h2>
+  <p id="goal-reward-text">Ihr habt euch eure Belohnung verdient!</p>
+</div>
+
+<!-- Idle Hint -->
+<div id="idle-hint">Klicke auf „Mikrofon starten", um die Session zu beginnen.</div>
+
+<!-- Controls -->
+<div id="controls">
+  <button class="btn btn-primary" id="btn-mic" onclick="handleMicBtn()">🎙 Mikrofon starten</button>
+  <button class="btn btn-secondary" id="btn-pause" onclick="handlePauseBtn()" disabled>⏸ Pause</button>
+  <button class="btn btn-secondary" id="btn-eval" onclick="openEvaluation()">📊 Auswertung</button>
+  <button class="btn btn-icon" id="btn-settings" onclick="openSettings()" title="Einstellungen">⚙</button>
+</div>
+
+<!-- Mic Status -->
+<div id="mic-status"></div>
+
+<!-- Settings Modal -->
+<div id="settings-overlay" onclick="handleOverlayClick(event)">
+  <div id="settings-panel">
+    <h2>
+      <span>⚙ Einstellungen</span>
+      <button class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;min-height:36px;" onclick="closeSettings()">✕ Schließen</button>
+    </h2>
+
+    <div class="settings-section">
+      <h3>Arbeitsmodus (Schwellenwerte)</h3>
+      <div class="preset-buttons">
+        <button class="btn-preset" id="preset-single"  onclick="applyPreset('single')">Einzelarbeit</button>
+        <button class="btn-preset" id="preset-partner" onclick="applyPreset('partner')">Partnerarbeit</button>
+        <button class="btn-preset" id="preset-group"   onclick="applyPreset('group')">Gruppenarbeit</button>
+      </div>
+
+      <div class="setting-row">
+        <label>Grün-Schwelle (max) <span id="val-green-thresh">25</span></label>
+        <input type="range" id="slider-green-thresh" min="5" max="80" step="1" value="25" oninput="onSliderChange('green-thresh', this.value)">
+      </div>
+      <div class="setting-row">
+        <label>Gelb-Schwelle (max) <span id="val-yellow-thresh">50</span></label>
+        <input type="range" id="slider-yellow-thresh" min="10" max="95" step="1" value="50" oninput="onSliderChange('yellow-thresh', this.value)">
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>Belohnungssystem</h3>
+      <div class="setting-row">
+        <label>Minuten Grünzeit pro Stern</label>
+        <input type="number" id="input-min-per-star" min="1" max="60" value="5">
+      </div>
+      <div class="setting-row">
+        <label>Sterne für Belohnung</label>
+        <input type="number" id="input-stars-needed" min="1" max="20" value="5">
+      </div>
+      <div class="setting-row">
+        <label>Belohnungstext</label>
+        <input type="text" id="input-reward-text" placeholder="z. B. 5 Minuten freie Wahl" value="5 Minuten freie Wahl">
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>Aktive Lernzeit</h3>
+      <div class="setting-row">
+        <label>Aktivierung</label>
+        <div class="preset-buttons">
+          <button type="button" class="btn-preset" id="la-mode-manual" onclick="setDraftLearningOption('learningActivation', 'manual')">Manuell (Lehrkraft)</button>
+          <button type="button" class="btn-preset" id="la-mode-auto" onclick="setDraftLearningOption('learningActivation', 'auto2min')">Nach 2 Min. Grün</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label>Zählweise der Lernzeit</label>
+        <div class="preset-buttons">
+          <button type="button" class="btn-preset" id="lc-mode-continuous" onclick="setDraftLearningOption('learningCountMode', 'continuous')">Durchgehend aktiv</button>
+          <button type="button" class="btn-preset" id="lc-mode-green" onclick="setDraftLearningOption('learningCountMode', 'green_only')">Nur bei Grün</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>Sitzungssteuerung</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-danger" style="flex:1;min-width:140px;" onclick="confirmReset()">🔄 Fortschritt zurücksetzen</button>
+        <button class="btn btn-secondary" style="flex:1;min-width:140px;" onclick="confirmNewRound()">🔁 Neue Runde starten</button>
+      </div>
+    </div>
+
+    <div class="settings-actions">
+      <button class="btn btn-primary" onclick="saveSettings()">💾 Einstellungen speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Auswertungsseite Overlay -->
+<div id="eval-overlay" aria-hidden="true">
+  <div id="eval-header">
+    <div id="eval-header-text">
+      <h2>📊 Stundenauswertung &amp; Reflexion</h2>
+      <p>Wie lief unsere Arbeitslautstärke heute?</p>
+    </div>
+    <button class="btn btn-secondary" onclick="closeEvaluation()">← Zurück zur Ampel</button>
+  </div>
+
+  <div id="eval-grid">
+    <!-- Left Card: Pie Chart -->
+    <div class="eval-card">
+      <div class="eval-card-title">Ampelphasen im Überblick</div>
+      <div id="pie-wrap">
+        <svg id="pie-svg" viewBox="0 0 200 200" role="img" aria-label="Tortendiagramm der Ampelphasen"></svg>
+        <div id="pie-empty-note">Noch keine aktive Messzeit vorhanden. Starte zuerst das Mikrofon.</div>
+      </div>
+      <div id="pie-legend">
+        <div class="legend-item">
+          <span class="legend-left"><span class="legend-dot" style="background: var(--green);"></span>Grün – Konzentriert</span>
+          <span class="legend-right"><span id="eval-green-time">00:00</span><span class="legend-pct" id="eval-green-pct">(0 %)</span></span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-left"><span class="legend-dot" style="background: #e8b84b;"></span>Gelb – Regulieren</span>
+          <span class="legend-right"><span id="eval-yellow-time">00:00</span><span class="legend-pct" id="eval-yellow-pct">(0 %)</span></span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-left"><span class="legend-dot" style="background: var(--red);"></span>Rot – Reset</span>
+          <span class="legend-right"><span id="eval-red-time">00:00</span><span class="legend-pct" id="eval-red-pct">(0 %)</span></span>
+        </div>
+      </div>
+      <div id="eval-meta-row">
+        <span>Gesamte Ampelzeit: <strong id="eval-total-time">00:00</strong></span>
+        <span>Aktive Lernzeit: <strong id="eval-learning-time">00:00</strong></span>
+      </div>
+    </div>
+
+    <!-- Right Card: Reflection Buzzer -->
+    <div class="eval-card">
+      <div class="eval-card-title">Gemeinsame Reflexion</div>
+      <div id="reflection-wrap">
+        <div id="question-box">
+          <div id="question-counter">Reflexionsfrage</div>
+          <div id="question-text" class="placeholder">Drückt auf den Buzzer, um eine zufällige Reflexionsfrage für die Stunde auszuwählen.</div>
+        </div>
+        <button class="btn" id="btn-buzzer" onclick="drawReflectionQuestion()">Buzzer – Frage ziehen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div id="confirm-overlay">
+  <div id="confirm-box">
+    <h3 id="confirm-title">Sicher?</h3>
+    <p id="confirm-msg"></p>
+    <div id="confirm-actions">
+      <button class="btn btn-secondary" onclick="confirmNo()">Abbrechen</button>
+      <button class="btn btn-danger"    id="confirm-yes-btn" onclick="confirmYes()">Ja, zurücksetzen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// STATE & SETTINGS
+// ═══════════════════════════════════════════════════════════════════════════
+
+const DEFAULTS = {
+  greenThresh:        25,
+  yellowThresh:       50,
+  minutesPerStar:     5,
+  starsNeeded:        5,
+  rewardText:         '5 Minuten freie Wahl',
+  learningActivation: 'manual',     // 'manual' | 'auto2min'
+  learningCountMode:  'continuous', // 'continuous' | 'green_only'
+};
+
+const AUTO_LEARNING_MS = 2 * 60 * 1000;
+
+const REFLECTION_QUESTIONS = [
+  'Wie können wir mehr Einfluss auf die Lautstärke nehmen?',
+  'Was hat uns heute besonders geholfen, ruhig und konzentriert zu arbeiten?',
+  'In welchem Moment wurde es lauter – und was hätte uns dort geholfen?',
+  'Wie schaffen wir beim Wechsel zwischen Aufgaben schneller wieder Ruhe?',
+  'Welches Signal hilft unserer Klasse am besten beim Leisewerden?',
+  'Was hat heute in der Partner- oder Gruppenarbeit bei der Lautstärke gut geklappt?',
+  'Wie können wir uns gegenseitig freundlich erinnern, wenn es zu laut wird?',
+  'Was nimmt unsere Klasse sich für die Lautstärke in der nächsten Stunde vor?',
+  'Wann fällt es uns besonders leicht, leise zu arbeiten – und warum?',
+  'Wie fühlt sich konzentriertes Arbeiten für dich an, wenn die Ampel auf Grün steht?',
+  'Was hat heute am meisten abgelenkt und wie können wir das beim nächsten Mal vermeiden?',
+  'Worauf können wir als Team heute besonders stolz sein?',
+];
+
+const PRESETS = {
+  single:  { greenThresh: 20, yellowThresh: 40 },
+  partner: { greenThresh: 30, yellowThresh: 55 },
+  group:   { greenThresh: 45, yellowThresh: 70 },
+};
+
+let settings = Object.assign({}, DEFAULTS);
+let activePreset = null;
+let draftLearningActivation = DEFAULTS.learningActivation;
+let draftLearningCountMode  = DEFAULTS.learningCountMode;
+
+// App state
+const States = { IDLE: 'IDLE', GREEN: 'GREEN', YELLOW: 'YELLOW', RED: 'RED', PAUSED: 'PAUSED' };
+let appState = States.IDLE;
+let prePauseState = States.GREEN; // what state we paused from
+
+// Phase timers (wall clock)
+let phaseMs = { GREEN: 0, YELLOW: 0, RED: 0 };
+let phaseStartTime = null; // wall clock (ms) when current active phase began
+
+// Aktive Lernzeit timer (wall clock)
+let learningActive        = false;
+let learningAccumulatedMs = 0;
+let learningStartTime     = null;
+let learningAutoTriggered = false;
+
+// Auswertung & Reflexions-Buzzer
+let lastEvalRenderTime = 0;
+let remainingQuestions = [];
+let lastQuestionIdx    = -1;
+let drawnQuestionCount = 0;
+
+// Stars
+let starsEarned = 0;
+let prevStarsEarned = 0;
+
+// Goal
+let goalReached = false;
+
+// Mic / Audio
+let audioCtx    = null;
+let analyser    = null;
+let micStream   = null;
+let micActive   = false;
+let micStarting = false;
+let rafId       = null;
+
+// UI render caches (avoid mutating buttons/DOM every frame so clicks always register)
+let lastRenderedStatusState = null;
+let lastRenderedStarsKey    = null;
+
+// Volume measurement
+const ROLLING_WINDOW = 20;
+const rollingBuffer  = [];
+let currentVolume    = 0;  // 0-100 smoothed
+
+// Hysteresis / state machine
+const HOLD_FRAMES   = 25; // ~25 RAF frames ≈ 400–500ms
+let holdCounter     = 0;
+let pendingState    = null;
+
+// Manual pause
+let manualPause = false;
+
+// Confirm callback
+let confirmCallback = null;
+let confirmMode     = null;
+
+// ═══════════════════════════════════════════════════════════════════════════
+// LOAD / SAVE SETTINGS
+// ═══════════════════════════════════════════════════════════════════════════
+
+function loadSettings() {
+  try {
+    const stored = localStorage.getItem('mission-ruhe-settings');
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      settings = Object.assign({}, DEFAULTS, parsed);
+    }
+  } catch(e) {}
+  applySettingsToUI();
+}
+
+function saveSettings() {
+  // Read from UI
+  const gt = parseInt(document.getElementById('slider-green-thresh').value);
+  const yt = parseInt(document.getElementById('slider-yellow-thresh').value);
+  const mps = parseInt(document.getElementById('input-min-per-star').value) || 5;
+  const sn  = parseInt(document.getElementById('input-stars-needed').value) || 5;
+  const rt  = document.getElementById('input-reward-text').value.trim() || '5 Minuten freie Wahl';
+
+  settings.greenThresh        = gt;
+  settings.yellowThresh       = Math.max(gt + 5, yt);
+  settings.minutesPerStar     = Math.max(1, mps);
+  settings.starsNeeded        = Math.max(1, sn);
+  settings.rewardText         = rt;
+  settings.learningActivation = draftLearningActivation;
+  settings.learningCountMode  = draftLearningCountMode;
+
+  try {
+    localStorage.setItem('mission-ruhe-settings', JSON.stringify(settings));
+  } catch(e) {}
+
+  syncLearningClock();
+  checkAutoLearningActivation();
+  applySettingsToUI();
+  updateStarsDisplay();
+  updateTimerDisplay();
+  updateLearningUI();
+  closeSettings();
+}
+
+function applySettingsToUI() {
+  document.getElementById('slider-green-thresh').value  = settings.greenThresh;
+  document.getElementById('slider-yellow-thresh').value = settings.yellowThresh;
+  document.getElementById('val-green-thresh').textContent  = settings.greenThresh;
+  document.getElementById('val-yellow-thresh').textContent = settings.yellowThresh;
+  document.getElementById('input-min-per-star').value  = settings.minutesPerStar;
+  document.getElementById('input-stars-needed').value  = settings.starsNeeded;
+  document.getElementById('input-reward-text').value   = settings.rewardText;
+
+  draftLearningActivation = settings.learningActivation || 'manual';
+  draftLearningCountMode  = settings.learningCountMode  || 'continuous';
+  updateLearningOptionButtons();
+}
+
+function setDraftLearningOption(key, value) {
+  if (key === 'learningActivation') {
+    draftLearningActivation = value;
+  } else if (key === 'learningCountMode') {
+    draftLearningCountMode = value;
+  }
+  updateLearningOptionButtons();
+}
+
+function updateLearningOptionButtons() {
+  document.getElementById('la-mode-manual').classList.toggle('active', draftLearningActivation === 'manual');
+  document.getElementById('la-mode-auto').classList.toggle('active', draftLearningActivation === 'auto2min');
+  document.getElementById('lc-mode-continuous').classList.toggle('active', draftLearningCountMode === 'continuous');
+  document.getElementById('lc-mode-green').classList.toggle('active', draftLearningCountMode === 'green_only');
+}
+
+function onSliderChange(key, val) {
+  if (key === 'green-thresh') {
+    document.getElementById('val-green-thresh').textContent = val;
+    // ensure yellow stays above green
+    const yt = document.getElementById('slider-yellow-thresh');
+    if (parseInt(val) >= parseInt(yt.value)) {
+      yt.value = Math.min(95, parseInt(val) + 5);
+      document.getElementById('val-yellow-thresh').textContent = yt.value;
+    }
+  } else if (key === 'yellow-thresh') {
+    document.getElementById('val-yellow-thresh').textContent = val;
+  }
+  activePreset = null;
+  updatePresetButtons();
+}
+
+function applyPreset(name) {
+  const p = PRESETS[name];
+  if (!p) return;
+  settings.greenThresh  = p.greenThresh;
+  settings.yellowThresh = p.yellowThresh;
+  applySettingsToUI();
+  activePreset = name;
+  updatePresetButtons();
+}
+
+function updatePresetButtons() {
+  ['single','partner','group'].forEach(n => {
+    document.getElementById('preset-' + n).classList.toggle('active', activePreset === n);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SETTINGS / CONFIRM MODAL
+// ═══════════════════════════════════════════════════════════════════════════
+
+function openSettings() {
+  applySettingsToUI();
+  document.getElementById('settings-overlay').classList.add('open');
+}
+function closeSettings() {
+  document.getElementById('settings-overlay').classList.remove('open');
+}
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('settings-overlay')) closeSettings();
+}
+
+function confirmReset() {
+  showConfirm(
+    'Fortschritt zurücksetzen?',
+    'Alle gesammelten Zeiten (Grün, Gelb, Rot, Lernzeit) und alle Sterne werden gelöscht. Dies kann nicht rückgängig gemacht werden.',
+    'Ja, zurücksetzen',
+    () => { doReset(); closeSettings(); }
+  );
+}
+
+function confirmNewRound() {
+  showConfirm(
+    'Neue Runde starten?',
+    'Die aktuelle Runde wird beendet und alle Zeiten und Sterne werden zurückgesetzt. Einstellungen bleiben erhalten.',
+    'Neue Runde starten',
+    () => { doReset(); closeSettings(); }
+  );
+}
+
+function showConfirm(title, msg, yesBtnText, cb) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-msg').textContent   = msg;
+  document.getElementById('confirm-yes-btn').textContent = yesBtnText;
+  confirmCallback = cb;
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function confirmYes() {
+  document.getElementById('confirm-overlay').classList.remove('open');
+  if (confirmCallback) { confirmCallback(); confirmCallback = null; }
+}
+function confirmNo() {
+  document.getElementById('confirm-overlay').classList.remove('open');
+  confirmCallback = null;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TIMER & LEARNING TIME HELPERS
+// ═══════════════════════════════════════════════════════════════════════════
+
+function isMeasuredPhase(state) {
+  return state === States.GREEN || state === States.YELLOW || state === States.RED;
+}
+
+function commitActivePhaseTime() {
+  if (phaseStartTime !== null && isMeasuredPhase(appState)) {
+    phaseMs[appState] += Math.max(0, Date.now() - phaseStartTime);
+    phaseStartTime = null;
+  }
+}
+
+function getPhaseMs(state) {
+  let total = phaseMs[state] || 0;
+  if (appState === state && phaseStartTime !== null) {
+    total += Math.max(0, Date.now() - phaseStartTime);
+  }
+  return total;
+}
+
+function getTotalGreenMs() {
+  return getPhaseMs(States.GREEN);
+}
+
+function formatTime(ms) {
+  const totalSec = Math.floor(ms / 1000);
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function shouldLearningClockTick() {
+  if (!learningActive || manualPause) return false;
+  if (settings.learningCountMode === 'green_only') {
+    return micActive && appState === States.GREEN;
+  }
+  return true;
+}
+
+function syncLearningClock() {
+  const shouldTick = shouldLearningClockTick();
+  if (shouldTick && learningStartTime === null) {
+    learningStartTime = Date.now();
+  } else if (!shouldTick && learningStartTime !== null) {
+    learningAccumulatedMs += Math.max(0, Date.now() - learningStartTime);
+    learningStartTime = null;
+  }
+}
+
+function getTotalLearningMs() {
+  let total = learningAccumulatedMs;
+  if (learningStartTime !== null) {
+    total += Math.max(0, Date.now() - learningStartTime);
+  }
+  return total;
+}
+
+function checkAutoLearningActivation() {
+  if (settings.learningActivation !== 'auto2min') return;
+  if (learningAutoTriggered || learningActive) return;
+  if (!micActive || manualPause) return;
+
+  if (getTotalGreenMs() >= AUTO_LEARNING_MS) {
+    learningActive = true;
+    learningAutoTriggered = true;
+    syncLearningClock();
+  }
+}
+
+function toggleLearningTime() {
+  learningActive = !learningActive;
+  if (settings.learningActivation === 'auto2min') {
+    learningAutoTriggered = true;
+  }
+  syncLearningClock();
+  updateLearningUI();
+  renderEvaluation(true);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// RESET
+// ═══════════════════════════════════════════════════════════════════════════
+
+function doReset() {
+  commitActivePhaseTime();
+  phaseMs        = { GREEN: 0, YELLOW: 0, RED: 0 };
+  phaseStartTime = null;
+
+  learningActive        = false;
+  learningAccumulatedMs = 0;
+  learningStartTime     = null;
+  learningAutoTriggered = false;
+
+  starsEarned        = 0;
+  prevStarsEarned    = 0;
+  goalReached        = false;
+  holdCounter        = 0;
+  pendingState       = null;
+  manualPause        = false;
+
+  document.getElementById('goal-banner').classList.remove('visible');
+
+  if (micActive) {
+    appState = States.GREEN;
+    phaseStartTime = Date.now();
+  } else {
+    appState = States.IDLE;
+  }
+
+  syncLearningClock();
+  updateUI();
+  renderEvaluation(true);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MIC HANDLING
+// ═══════════════════════════════════════════════════════════════════════════
+
+async function handleMicBtn() {
+  if (micStarting) return;
+  if (!micActive) {
+    await startMic();
+  } else {
+    stopMic();
+  }
+}
+
+async function startMic() {
+  if (micStarting || micActive) return;
+  // Check secure context
+  if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+    setMicStatus('⚠ Mikrofon benötigt HTTPS oder localhost.');
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setMicStatus('⚠ getUserMedia wird in diesem Browser nicht unterstützt.');
+    return;
+  }
+
+  micStarting = true;
+  setMicStatus('Mikrofon wird angefragt…');
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+  } catch(err) {
+    micStarting = false;
+    if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+      setMicStatus('⚠ Mikrofon-Zugriff verweigert. Bitte erlauben und neu laden.');
+    } else if (err.name === 'NotFoundError') {
+      setMicStatus('⚠ Kein Mikrofon gefunden.');
+    } else {
+      setMicStatus('⚠ Mikrofon-Fehler: ' + err.message);
+    }
+    return;
+  }
+
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') {
+      await audioCtx.resume();
+    }
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 1024;
+    analyser.smoothingTimeConstant = 0.0; // we do our own smoothing
+
+    const src = audioCtx.createMediaStreamSource(micStream);
+    src.connect(analyser);
+  } catch(err) {
+    micStarting = false;
+    if (micStream) {
+      micStream.getTracks().forEach(t => t.stop());
+      micStream = null;
+    }
+    if (audioCtx) {
+      audioCtx.close().catch(() => {});
+      audioCtx = null;
+    }
+    analyser = null;
+    setMicStatus('⚠ Audio-Fehler: ' + err.message);
+    return;
+  }
+
+  micStarting = false;
+  micActive   = true;
+  manualPause = false;
+  rollingBuffer.length = 0;
+
+  // Start in GREEN
+  appState       = States.GREEN;
+  phaseStartTime = Date.now();
+  holdCounter    = 0;
+  pendingState   = null;
+
+  syncLearningClock();
+  setMicStatus('');
+  updateBtnStates();
+  startMeasurementLoop();
+}
+
+function stopMic() {
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  commitActivePhaseTime();
+
+  if (micStream) {
+    try { micStream.getTracks().forEach(t => t.stop()); } catch(e) {}
+    micStream = null;
+  }
+  if (audioCtx) {
+    try {
+      if (audioCtx.state !== 'closed') {
+        const closeRes = audioCtx.close();
+        if (closeRes && typeof closeRes.catch === 'function') closeRes.catch(() => {});
+      }
+    } catch(e) {}
+    audioCtx = null;
+  }
+  analyser    = null;
+  micActive   = false;
+  micStarting = false;
+  manualPause = false;
+
+  appState = States.IDLE;
+  syncLearningClock();
+  currentVolume = 0;
+  setMicStatus('Mikrofon gestoppt.');
+  updateBtnStates();
+  updateUI();
+  renderEvaluation(true);
+}
+
+function handlePauseBtn() {
+  if (!micActive) return;
+
+  if (appState !== States.PAUSED) {
+    // Pause
+    commitActivePhaseTime();
+    prePauseState = appState;
+    manualPause = true;
+    appState = States.PAUSED;
+    syncLearningClock();
+    // Keep RAF running so we still read mic (but timer won't advance)
+  } else {
+    // Resume
+    manualPause = false;
+    holdCounter = 0;
+    pendingState = null;
+    // Optimistically set to GREEN; loop will correct if louder
+    appState = States.GREEN;
+    phaseStartTime = Date.now();
+    syncLearningClock();
+  }
+  updateUI();
+  updateBtnStates();
+  renderEvaluation(true);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MEASUREMENT LOOP
+// ═══════════════════════════════════════════════════════════════════════════
+
+function startMeasurementLoop() {
+  const dataArray = new Float32Array(analyser.fftSize);
+
+  function loop() {
+    if (!micActive || !analyser) {
+      rafId = null;
+      return;
+    }
+    rafId = requestAnimationFrame(loop);
+    analyser.getFloatTimeDomainData(dataArray);
+
+    // RMS
+    let sumSq = 0;
+    for (let i = 0; i < dataArray.length; i++) {
+      sumSq += dataArray[i] * dataArray[i];
+    }
+    const rms = Math.sqrt(sumSq / dataArray.length);
+
+    // Map to 0–100 (rms typically 0.0 – 0.6 for loud noise)
+    const raw = Math.min(100, rms * 200);
+
+    // Rolling average
+    rollingBuffer.push(raw);
+    if (rollingBuffer.length > ROLLING_WINDOW) rollingBuffer.shift();
+    const avg = rollingBuffer.reduce((a, b) => a + b, 0) / rollingBuffer.length;
+    currentVolume = avg;
+
+    // Don't do state transitions when manually paused
+    if (!manualPause) {
+      evaluateStateTransition(avg);
+      checkAutoLearningActivation();
+    }
+
+    updateUI();
+    renderEvaluation(false);
+  }
+
+  rafId = requestAnimationFrame(loop);
+}
+
+function evaluateStateTransition(vol) {
+  // Determine target state from volume
+  let target;
+  if (vol <= settings.greenThresh) {
+    target = States.GREEN;
+  } else if (vol <= settings.yellowThresh) {
+    target = States.YELLOW;
+  } else {
+    target = States.RED;
+  }
+
+  // Apply hysteresis: if moving to a "worse" state, threshold is lower (easier to trigger)
+  // If moving to "better" state, needs sustained reading (harder to trigger)
+  // We implement this via hold counter
+  const stateOrder = { GREEN: 0, YELLOW: 1, RED: 2 };
+  const currentOrder = stateOrder[appState] ?? 0;
+  const targetOrder  = stateOrder[target] ?? 0;
+
+  if (target === appState) {
+    holdCounter = 0;
+    pendingState = null;
+    return;
+  }
+
+  if (target !== pendingState) {
+    // New candidate
+    pendingState = target;
+    holdCounter  = 1;
+  } else {
+    holdCounter++;
+  }
+
+  // Thresholds: going up (louder) = faster (15 frames), going down (quieter) = slower (30 frames)
+  const holdNeeded = targetOrder > currentOrder ? 15 : 30;
+
+  if (holdCounter >= holdNeeded) {
+    transitionTo(target);
+    holdCounter  = 0;
+    pendingState = null;
+  }
+}
+
+function transitionTo(newState) {
+  if (newState === appState) return;
+
+  commitActivePhaseTime();
+  appState = newState;
+  if (isMeasuredPhase(newState)) {
+    phaseStartTime = Date.now();
+  }
+  syncLearningClock();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UI UPDATE
+// ═══════════════════════════════════════════════════════════════════════════
+
+function updateUI() {
+  updateTrafficLight();
+  updateStatusText();
+  updateTimerDisplay();
+  updateVolumeBar();
+  updateStarsDisplay();
+  updateLearningUI();
+  updateBtnStates();
+  updateIdleHint();
+}
+
+function updateTrafficLight() {
+  const rl = document.getElementById('light-red');
+  const yl = document.getElementById('light-yellow');
+  const gl = document.getElementById('light-green');
+
+  rl.classList.remove('active');
+  yl.classList.remove('active');
+  gl.classList.remove('active');
+
+  switch (appState) {
+    case States.GREEN:  gl.classList.add('active'); break;
+    case States.YELLOW: yl.classList.add('active'); break;
+    case States.RED:    rl.classList.add('active'); break;
+    case States.PAUSED:
+      // Show the pre-pause state dimly — actually show nothing active = IDLE look
+      // We show yellow as "paused" indicator
+      yl.classList.add('active');
+      break;
+    case States.IDLE:
+      // All dim
+      break;
+  }
+}
+
+function updateStatusText() {
+  if (lastRenderedStatusState === appState) return;
+  lastRenderedStatusState = appState;
+
+  const label = document.getElementById('state-label');
+  const msg   = document.getElementById('state-message');
+
+  label.innerHTML = '';
+  switch (appState) {
+    case States.IDLE:
+      label.textContent = 'BEREIT';
+      msg.textContent = 'Mikrofon starten, um zu beginnen.';
+      break;
+    case States.GREEN:
+      label.innerHTML = '<span class="state-color-green">GRÜN</span>';
+      msg.textContent = 'Wir arbeiten konzentriert. ✓';
+      break;
+    case States.YELLOW:
+      label.innerHTML = '<span class="state-color-yellow">GELB</span>';
+      msg.textContent = 'Ein bisschen leiser – ihr schafft das!';
+      break;
+    case States.RED:
+      label.innerHTML = '<span class="state-color-red">ROT</span>';
+      msg.textContent = 'Kurzer Reset. Gemeinsam wieder in den Arbeitsmodus.';
+      break;
+    case States.PAUSED:
+      label.textContent = 'PAUSE';
+      msg.textContent = 'Sitzung pausiert. Klicke auf „Fortsetzen".';
+      break;
+  }
+}
+
+function updateTimerDisplay() {
+  const totalMs = getTotalGreenMs();
+  const display = document.getElementById('timer-display');
+  const nextLabel = document.getElementById('next-star-label');
+  const progressBar = document.getElementById('progress-bar-inner');
+
+  display.textContent = formatTime(totalMs);
+
+  // Timer style
+  if (appState === States.GREEN) {
+    display.className = 'running';
+  } else if (appState === States.IDLE) {
+    display.className = '';
+  } else {
+    display.className = 'paused';
+  }
+
+  // Stars
+  const msPerStar = settings.minutesPerStar * 60 * 1000;
+  const newStars  = Math.min(settings.starsNeeded, Math.floor(totalMs / msPerStar));
+
+  // Check new star earned
+  if (newStars > prevStarsEarned) {
+    // Trigger star animation
+    animateStarEarned(prevStarsEarned, newStars);
+    prevStarsEarned = newStars;
+    starsEarned     = newStars;
+  } else {
+    starsEarned = newStars;
+  }
+
+  // Goal reached?
+  if (starsEarned >= settings.starsNeeded && !goalReached) {
+    goalReached = true;
+    showGoalReached();
+  }
+
+  // Progress bar within current star
+  const msIntoCurrentStar = totalMs % msPerStar;
+  const pct = (msIntoCurrentStar / msPerStar) * 100;
+  progressBar.style.width = pct + '%';
+
+  // "Next star" label
+  if (appState === States.IDLE) {
+    nextLabel.textContent = 'Mikrofon starten, um zu beginnen.';
+  } else if (goalReached) {
+    nextLabel.textContent = 'Alle Sterne gesammelt! 🌟';
+  } else {
+    const msRemaining = msPerStar - msIntoCurrentStar;
+    const secRemaining = Math.ceil(msRemaining / 1000);
+    const mRem = Math.floor(secRemaining / 60);
+    const sRem = secRemaining % 60;
+    const timeStr = mRem > 0 ? `${mRem}:${String(sRem).padStart(2,'0')} Min.` : `${sRem} Sek.`;
+    if (appState === States.GREEN) {
+      nextLabel.textContent = `Noch ${timeStr} bis zum nächsten Stern!`;
+    } else if (appState === States.PAUSED) {
+      nextLabel.textContent = `Pause – ${timeStr} fehlen noch zum nächsten Stern.`;
+    } else {
+      nextLabel.textContent = `Timer pausiert – ${timeStr} fehlen noch zum nächsten Stern.`;
+    }
+  }
+}
+
+function updateVolumeBar() {
+  const bar = document.getElementById('volume-bar-inner');
+  bar.style.width = Math.min(100, currentVolume) + '%';
+
+  // Color of volume bar
+  if (currentVolume <= settings.greenThresh) {
+    bar.style.background = 'var(--green)';
+  } else if (currentVolume <= settings.yellowThresh) {
+    bar.style.background = 'var(--yellow)';
+  } else {
+    bar.style.background = 'var(--red)';
+  }
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function setBtnIfChanged(btn, text, className, disabled) {
+  if (btn.textContent !== text) btn.textContent = text;
+  if (btn.className !== className) btn.className = className;
+  if (typeof disabled === 'boolean' && btn.disabled !== disabled) btn.disabled = disabled;
+}
+
+function updateStarsDisplay() {
+  const row = document.getElementById('stars-row');
+  const totalMs  = getTotalGreenMs();
+  const msPerStar = settings.minutesPerStar * 60 * 1000;
+  const earned    = Math.min(settings.starsNeeded, Math.floor(totalMs / msPerStar));
+  const needed    = settings.starsNeeded;
+
+  const key = `${earned}|${needed}|${settings.rewardText}`;
+  if (lastRenderedStarsKey === key) return;
+  lastRenderedStarsKey = key;
+
+  // Rebuild stars only when count or reward text changes
+  let html = '';
+  for (let i = 0; i < needed; i++) {
+    if (i < earned) {
+      html += `<span class="star earned" id="star-${i}">★</span>`;
+    } else {
+      html += `<span class="star" id="star-${i}">☆</span>`;
+    }
+  }
+  html += `<span id="reward-label" class="reward-label">= ${escapeHtml(settings.rewardText)}</span>`;
+  row.innerHTML = html;
+}
+
+function updateLearningUI() {
+  const timeEl   = document.getElementById('learning-time');
+  const statusEl = document.getElementById('learning-status');
+  const btnEl    = document.getElementById('btn-learning');
+
+  const formatted = formatTime(getTotalLearningMs());
+  if (timeEl.textContent !== formatted) timeEl.textContent = formatted;
+  timeEl.classList.toggle('active', shouldLearningClockTick());
+
+  let nextStatus = '';
+  if (learningActive) {
+    if (shouldLearningClockTick()) {
+      nextStatus = settings.learningCountMode === 'green_only'
+        ? 'Aktiv – zählt bei grüner Ampel'
+        : 'Aktiv – zählt durchgehend';
+    } else if (manualPause) {
+      nextStatus = 'Pausiert (Sitzung pausiert)';
+    } else if (!micActive) {
+      nextStatus = 'Aktiviert – wartet auf grüne Ampel (Mikrofon starten)';
+    } else {
+      nextStatus = 'Pausiert (wartet auf grüne Ampel)';
+    }
+    if (statusEl.textContent !== nextStatus) statusEl.textContent = nextStatus;
+    setBtnIfChanged(btnEl, '⏹ Lernzeit stoppen', 'btn is-active');
+  } else {
+    if (settings.learningActivation === 'auto2min') {
+      if (learningAutoTriggered) {
+        nextStatus = 'Gestoppt – durch Lehrkraft neu startbar';
+      } else {
+        const remMs = Math.max(0, AUTO_LEARNING_MS - getTotalGreenMs());
+        nextStatus = `Startet nach 2:00 Min. Grün (noch ${formatTime(remMs)})`;
+      }
+    } else {
+      nextStatus = 'Bereit – durch Lehrkraft aktivierbar';
+    }
+    if (statusEl.textContent !== nextStatus) statusEl.textContent = nextStatus;
+    setBtnIfChanged(btnEl, '▶ Lernzeit starten', 'btn btn-secondary');
+  }
+}
+
+function animateStarEarned(prevCount, newCount) {
+  // Ensure star elements exist before animating
+  updateStarsDisplay();
+  // Pop newly earned stars
+  for (let i = prevCount; i < newCount; i++) {
+    const starEl = document.getElementById('star-' + i);
+    if (starEl) {
+      starEl.classList.add('earned');
+      starEl.textContent = '★';
+      // Remove and re-add pop class to re-trigger animation
+      starEl.classList.remove('pop');
+      void starEl.offsetWidth; // reflow
+      starEl.classList.add('pop');
+    }
+  }
+  // Brief glow on green traffic light
+  const gl = document.getElementById('light-green');
+  gl.classList.remove('star-unlock');
+  void gl.offsetWidth;
+  gl.classList.add('star-unlock');
+  setTimeout(() => gl.classList.remove('star-unlock'), 1300);
+}
+
+function showGoalReached() {
+  const banner = document.getElementById('goal-banner');
+  document.getElementById('goal-reward-text').textContent =
+    'Ihr habt euch eure Belohnung verdient! 🎁 ' + settings.rewardText;
+  banner.classList.add('visible');
+}
+
+function updateBtnStates() {
+  const btnMic   = document.getElementById('btn-mic');
+  const btnPause = document.getElementById('btn-pause');
+
+  if (micActive) {
+    setBtnIfChanged(btnMic, '⏹ Mikrofon stoppen', 'btn btn-danger');
+
+    if (appState === States.PAUSED) {
+      setBtnIfChanged(btnPause, '▶ Fortsetzen', 'btn btn-primary', false);
+    } else {
+      setBtnIfChanged(btnPause, '⏸ Pause', 'btn btn-secondary', false);
+    }
+  } else {
+    setBtnIfChanged(btnMic, '🎙 Mikrofon starten', 'btn btn-primary');
+    setBtnIfChanged(btnPause, '⏸ Pause', 'btn btn-secondary', true);
+  }
+}
+
+function updateIdleHint() {
+  const hint = document.getElementById('idle-hint');
+  hint.classList.toggle('visible', appState === States.IDLE);
+}
+
+function setMicStatus(msg) {
+  document.getElementById('mic-status').textContent = msg;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AUSWERTUNG & REFLEXIONS-BUZZER
+// ═══════════════════════════════════════════════════════════════════════════
+
+function openEvaluation() {
+  const overlay = document.getElementById('eval-overlay');
+  overlay.classList.add('open');
+  overlay.setAttribute('aria-hidden', 'false');
+  renderEvaluation(true);
+}
+
+function closeEvaluation() {
+  const overlay = document.getElementById('eval-overlay');
+  overlay.classList.remove('open');
+  overlay.setAttribute('aria-hidden', 'true');
+}
+
+function computeRoundedPercentages(values) {
+  const sum = values.reduce((a, b) => a + b, 0);
+  if (sum <= 0) return values.map(() => 0);
+
+  const exact = values.map(v => (v / sum) * 100);
+  const floored = exact.map(p => Math.floor(p));
+  let remainder = 100 - floored.reduce((a, b) => a + b, 0);
+
+  const order = exact
+    .map((p, idx) => ({ idx, frac: p - floored[idx] }))
+    .sort((a, b) => b.frac - a.frac);
+
+  for (let i = 0; i < remainder; i++) {
+    floored[order[i % order.length].idx]++;
+  }
+  return floored;
+}
+
+function renderEvaluation(force) {
+  const overlay = document.getElementById('eval-overlay');
+  if (!overlay.classList.contains('open')) return;
+
+  const now = Date.now();
+  if (!force && now - lastEvalRenderTime < 400) return;
+  lastEvalRenderTime = now;
+
+  const gMs = getPhaseMs(States.GREEN);
+  const yMs = getPhaseMs(States.YELLOW);
+  const rMs = getPhaseMs(States.RED);
+  const totalMs = gMs + yMs + rMs;
+  const pcts = computeRoundedPercentages([gMs, yMs, rMs]);
+
+  document.getElementById('eval-green-time').textContent  = formatTime(gMs);
+  document.getElementById('eval-yellow-time').textContent = formatTime(yMs);
+  document.getElementById('eval-red-time').textContent    = formatTime(rMs);
+  document.getElementById('eval-green-pct').textContent   = `(${pcts[0]} %)`;
+  document.getElementById('eval-yellow-pct').textContent  = `(${pcts[1]} %)`;
+  document.getElementById('eval-red-pct').textContent     = `(${pcts[2]} %)`;
+  document.getElementById('eval-total-time').textContent  = formatTime(totalMs);
+  document.getElementById('eval-learning-time').textContent = formatTime(getTotalLearningMs());
+
+  const svg = document.getElementById('pie-svg');
+  const emptyNote = document.getElementById('pie-empty-note');
+  const slices = [
+    { value: gMs, color: '#3d8b5a' },
+    { value: yMs, color: '#e8b84b' },
+    { value: rMs, color: '#c0392b' },
+  ].filter(s => s.value > 0);
+
+  if (totalMs <= 0 || slices.length === 0) {
+    svg.innerHTML = '<circle cx="100" cy="100" r="88" fill="#e0dbd4" />';
+    emptyNote.style.display = 'block';
+    return;
+  }
+
+  emptyNote.style.display = 'none';
+  if (slices.length === 1) {
+    svg.innerHTML = `<circle cx="100" cy="100" r="88" fill="${slices[0].color}" stroke="#ffffff" stroke-width="2" />`;
+    return;
+  }
+
+  const cx = 100;
+  const cy = 100;
+  const r  = 88;
+  let currentAngle = -Math.PI / 2;
+  let paths = '';
+
+  for (let i = 0; i < slices.length; i++) {
+    const sliceAngle = (slices[i].value / totalMs) * Math.PI * 2;
+    const endAngle = currentAngle + sliceAngle;
+    const x1 = cx + r * Math.cos(currentAngle);
+    const y1 = cy + r * Math.sin(currentAngle);
+    const x2 = cx + r * Math.cos(endAngle);
+    const y2 = cy + r * Math.sin(endAngle);
+    const largeArc = sliceAngle > Math.PI ? 1 : 0;
+
+    paths += `<path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${slices[i].color}" stroke="#ffffff" stroke-width="2" />`;
+    currentAngle = endAngle;
+  }
+  svg.innerHTML = paths;
+}
+
+function drawReflectionQuestion() {
+  if (remainingQuestions.length === 0) {
+    remainingQuestions = REFLECTION_QUESTIONS.map((_, idx) => idx);
+    // Avoid showing the exact same question twice in a row across reshuffles
+    if (remainingQuestions.length > 1 && lastQuestionIdx !== -1) {
+      const filtered = remainingQuestions.filter(idx => idx !== lastQuestionIdx);
+      const pickedIdx = filtered[Math.floor(Math.random() * filtered.length)];
+      remainingQuestions = remainingQuestions.filter(idx => idx !== pickedIdx);
+      lastQuestionIdx = pickedIdx;
+      showDrawnQuestion(pickedIdx);
+      return;
+    }
+  }
+
+  const pos = Math.floor(Math.random() * remainingQuestions.length);
+  const pickedIdx = remainingQuestions.splice(pos, 1)[0];
+  lastQuestionIdx = pickedIdx;
+  showDrawnQuestion(pickedIdx);
+}
+
+function showDrawnQuestion(idx) {
+  drawnQuestionCount++;
+  const textEl = document.getElementById('question-text');
+  const counterEl = document.getElementById('question-counter');
+  textEl.classList.remove('placeholder');
+  textEl.textContent = REFLECTION_QUESTIONS[idx];
+  counterEl.textContent = `Reflexionsfrage #${drawnQuestionCount} · noch ${remainingQuestions.length} im Stapel`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// DISPLAY REFRESH LOOP (for timer, even when mic is off)
+// ═══════════════════════════════════════════════════════════════════════════
+
+function displayLoop() {
+  // Only update timer+stars+learning display here (mic loop handles full updateUI when active)
+  if (!micActive) {
+    updateTimerDisplay();
+    updateStarsDisplay();
+    updateLearningUI();
+    renderEvaluation(false);
+  }
+  requestAnimationFrame(displayLoop);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════════════
+
+loadSettings();
+updateUI();
+requestAnimationFrame(displayLoop);
+</script>
+</body>
+</html>
